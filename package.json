@@ -1,0 +1,18 @@
+{
+  "name": "wickbloom",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Wickbloom — a one-touch arcade game. HTML5 Canvas game wrapped in a native Android WebView.",
+  "scripts": {
+    "serve": "python3 -m http.server 3001",
+    "test": "node tests/full.cjs",
+    "test:smoke": "node tests/smoke.cjs",
+    "test:bot": "node tests/bot.cjs 1 2 3 4 5 6",
+    "test:responsive": "node tests/responsive.cjs",
+    "icons": "python3 tools/make_icons.py",
+    "build:apk": "bash tools/build-apk.sh"
+  },
+  "devDependencies": {
+    "playwright": "1.49.1"
+  }
+}

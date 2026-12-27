@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#070718">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Wickbloom — a one-touch arcade game. Flip your orbit, protect the last light.">
+<title>Wickbloom — Guard the Last Light</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" aria-label="Wickbloom playfield"></canvas>
+  <div id="vignette"></div>
+  <div id="flash"></div>
+
+  <!-- ===== HUD ===== -->
+  <div id="hud" class="hud hidden">
+    <div class="hud-top">
+      <button id="btn-pause" class="icon-btn" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.3"/><rect x="14" y="5" width="4" height="14" rx="1.3"/></svg>
+      </button>
+      <div class="hud-mid">
+        <div class="hud-title"><span id="hud-night">Night I</span><span class="dot">·</span><span id="hud-night-name">First Light</span></div>
+        <div class="bar"><div id="hud-progress" class="bar-fill"></div></div>
+      </div>
+      <div id="hud-lights" class="lights" aria-label="Bloom lights remaining"></div>
+    </div>
+    <div class="hud-score-wrap">
+      <div id="hud-score" class="score">0</div>
+      <div class="combo"><span id="hud-combo-text">×1</span><i><b id="hud-combo-bar"></b></i></div>
+    </div>
+    <div id="hud-banner" class="banner">
+      <b id="hud-banner-title"></b>
+      <span id="hud-banner-sub"></span>
+    </div>
+    <div id="hud-hint" class="hint" aria-live="polite"></div>
+    <div class="hud-bottom">
+      <button id="btn-bloom" class="bloom-btn" aria-label="Release Bloom burst">
+        <span class="bloom-aura"></span>
+        <span class="bloom-ring"></span>
+        <span class="bloom-core">
+          <svg class="bloom-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <ellipse cx="12" cy="6.4" rx="2.6" ry="4.4"/><ellipse cx="12" cy="17.6" rx="2.6" ry="4.4"/>
+            <ellipse cx="6.4" cy="12" rx="4.4" ry="2.6"/><ellipse cx="17.6" cy="12" rx="4.4" ry="2.6"/>
+            <circle cx="12" cy="12" r="2.4" fill="#fff3d0"/>
+          </svg>
+          <b>BLOOM</b>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== MAIN MENU ===== -->
+  <section id="screen-menu" class="screen screen-menu">
+    <div class="menu-top">
+      <div class="sigil" aria-hidden="true">
+        <svg viewBox="0 0 64 64">
+          <defs>
+            <linearGradient id="sg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fff3c9"/><stop offset="1" stop-color="#ff9f43"/>
+            </linearGradient>
+          </defs>
+          <g fill="none" stroke="url(#sg)" stroke-width="1.7" stroke-linecap="round">
+            <circle cx="32" cy="32" r="26" stroke-dasharray="3 6" opacity=".55"/>
+            <path d="M32 8c5 7 6 14 0 22-6-8-5-15 0-22z"/>
+            <path d="M32 56c-5-7-6-14 0-22 6 8 5 15 0 22z"/>
+            <path d="M8 32c7-5 14-6 22 0-8 6-15 5-22 0z"/>
+            <path d="M56 32c-7 5-14 6-22 0 8-6 15-5 22 0z"/>
+            <circle cx="32" cy="32" r="4.2" fill="#ffe3a3" stroke="none"/>
+          </g>
+        </svg>
+      </div>
+      <h1 class="logo">Wickbloom</h1>
+      <p class="tagline">Guard the last light</p>
+    </div>
+    <div class="menu-bottom">
+      <button id="btn-play" class="btn btn-primary">Begin the Vigil</button>
+      <button id="btn-endless" class="btn btn-secondary"><span>Endless Night</span><small id="menu-endless-small">Clear Night III to unlock</small></button>
+      <div class="menu-row">
+        <button id="btn-howto" class="btn btn-ghost">How to Play</button>
+        <button id="btn-settings" class="btn btn-ghost">Settings</button>
+      </div>
+      <div class="menu-foot"><span id="menu-best">The night is waiting</span><span>v1.0</span></div>
+    </div>
+  </section>
+
+  <!-- ===== NIGHT SELECT ===== -->
+  <section id="screen-nights" class="screen screen-panel">
+    <div class="wrap">
+      <header class="panel-head">
+        <button class="icon-btn back" data-back aria-label="Back to menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12 15 19.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div>
+          <h2>Choose Your Night</h2>
+          <p>Six nights stand between the Bloom and the endless dark.</p>
+        </div>
+      </header>
+      <div id="nights-grid" class="nights-grid"></div>
+      <div class="nights-foot">
+        <span class="stars-total">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.8 6.1 6.6.8-4.9 4.5 1.3 6.5L12 17.2 6.2 20.4l1.3-6.5L2.6 9.5l6.6-.8z"/></svg>
+          <span id="nights-stars">0 / 18 stars gathered</span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== HOW TO PLAY ===== -->
+  <section id="screen-howto" class="screen screen-panel">
+    <div class="wrap">
+      <header class="panel-head">
+        <button class="icon-btn back" data-back aria-label="Back to menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12 15 19.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div>
+          <h2>How to Play</h2>
+          <p>One finger. One orbit. One last light to keep.</p>
+        </div>
+      </header>
+      <div class="howto-list">
+        <div class="howto-card">
+          <div class="howto-ico" aria-hidden="true">
+            <svg viewBox="0 0 52 52">
+              <circle cx="26" cy="28" r="16" fill="none" stroke="#ffd98a" stroke-width="2" stroke-dasharray="4 6" opacity=".6"/>
+              <path d="M11 24a16 16 0 0 1 26-7" fill="none" stroke="#6ff0e0" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M39 11l-1 8-7-3" fill="none" stroke="#6ff0e0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="38" cy="17" r="7" fill="#ffb347" opacity=".28"/>
+              <circle cx="38" cy="17" r="4.4" fill="#ffb347"/><circle cx="38" cy="17" r="1.9" fill="#fff6dd"/>
+            </svg>
+          </div>
+          <div><h3>Tap to flip</h3><p>Tap anywhere to reverse your orbit. Ember turns around and sweeps back the other way.</p></div>
+        </div>
+        <div class="howto-card">
+          <div class="howto-ico" aria-hidden="true">
+            <svg viewBox="0 0 52 52">
+              <circle cx="26" cy="26" r="20" fill="none" stroke="#ffd98a" stroke-width="2" stroke-dasharray="4 6" opacity=".5"/>
+              <circle cx="26" cy="26" r="12" fill="none" stroke="#6ff0e0" stroke-width="2.2" opacity=".85"/>
+              <path d="M38 14 27 25" stroke="#ffd98a" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round"/>
+              <circle cx="38" cy="14" r="7" fill="#ffb347" opacity=".28"/>
+              <circle cx="38" cy="14" r="4.4" fill="#ffb347"/><circle cx="38" cy="14" r="1.9" fill="#fff6dd"/>
+              <path d="M6 26h9m-4-3 4 3-4 3" fill="none" stroke="#ffd98a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div><h3>Hold to tuck in</h3><p>Press and hold to dive to the inner orbit. Ember's light only shines outward, so tuck in to hit Gloams that slip past.</p></div>
+        </div>
+        <div class="howto-card">
+          <div class="howto-ico" aria-hidden="true">
+            <svg viewBox="0 0 52 52">
+              <g transform="translate(26 21)">
+                <ellipse rx="4" ry="7" cy="-7" fill="#ffb347" opacity=".9"/><ellipse rx="4" ry="7" cy="7" fill="#ffb347" opacity=".9"/>
+                <ellipse rx="7" ry="4" cx="-7" fill="#ff9f43" opacity=".9"/><ellipse rx="7" ry="4" cx="7" fill="#ff9f43" opacity=".9"/>
+                <circle r="4" fill="#fff3d0"/>
+              </g>
+              <circle cx="16" cy="43" r="3" fill="#ffd27a"/><circle cx="26" cy="43" r="3" fill="#ffd27a"/><circle cx="36" cy="43" r="3" fill="#ffd27a"/>
+            </svg>
+          </div>
+          <div><h3>Protect the Bloom</h3><p>Gloams fly toward the Bloom. Each one that reaches it takes one light. Lose all three and the night wins.</p></div>
+        </div>
+        <div class="howto-card">
+          <div class="howto-ico" aria-hidden="true">
+            <svg viewBox="0 0 52 52">
+              <circle cx="26" cy="26" r="17" fill="none" stroke="#6ff0e0" stroke-width="1.6" opacity=".55"/>
+              <g stroke="#ffb347" stroke-width="2.6" stroke-linecap="round">
+                <path d="M26 7v9M26 36v9M7 26h9M36 26h9M12.5 12.5l6.4 6.4M33.1 33.1l6.4 6.4M39.5 12.5l-6.4 6.4M18.9 33.1l-6.4 6.4"/>
+              </g>
+              <circle cx="26" cy="26" r="6" fill="#ffd27a"/><circle cx="26" cy="26" r="2.4" fill="#fff6dd"/>
+            </svg>
+          </div>
+          <div><h3>Release the Bloom</h3><p>Every Gloam you pop charges the Bloom meter. When the button glows, tap it for a burst that burns every Gloam in reach.</p></div>
+        </div>
+      </div>
+      <div class="tip-box">Chain quick kills to raise your combo multiplier up to ×10. Stars are kept when you clear a night with the Bloom's light intact.</div>
+    </div>
+  </section>
+
+  <!-- ===== SETTINGS ===== -->
+  <section id="screen-settings" class="screen screen-panel">
+    <div class="wrap">
+      <header class="panel-head">
+        <button class="icon-btn back" data-back aria-label="Back to menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12 15 19.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div>
+          <h2>Settings</h2>
+          <p>Sound, vibration and saved progress.</p>
+        </div>
+      </header>
+      <div class="settings-panel">
+        <div class="setting">
+          <span><b>Music</b><small>Gentle generative soundtrack</small></span>
+          <button class="switch" id="set-music" role="switch" aria-checked="true" aria-label="Music"></button>
+        </div>
+        <div class="setting">
+          <span><b>Sound effects</b><small>Flips, pops and bloom bursts</small></span>
+          <button class="switch" id="set-sfx" role="switch" aria-checked="true" aria-label="Sound effects"></button>
+        </div>
+        <div class="setting">
+          <span><b>Vibration</b><small>Small pulse when the Bloom is hurt</small></span>
+          <button class="switch" id="set-haptic" role="switch" aria-checked="true" aria-label="Vibration"></button>
+        </div>
+      </div>
+      <button id="btn-reset" class="btn btn-danger-ghost">Reset all progress</button>
+      <p class="fineprint">Wickbloom v1.0 · Built with HTML5 Canvas. All art, sound and code are original.</p>
+    </div>
+  </section>
+
+  <!-- ===== PAUSE ===== -->
+  <section id="screen-pause" class="screen overlay">
+    <div class="panel glass">
+      <p class="eyebrow" id="pause-night">Night I · First Light</p>
+      <h2 class="panel-title">The vigil waits</h2>
+      <p class="muted" id="pause-score">Score 0</p>
+      <button id="btn-resume" class="btn btn-primary">Resume</button>
+      <button id="btn-restart" class="btn btn-secondary">Restart Night</button>
+      <button id="btn-quit" class="btn btn-ghost">Leave the Night</button>
+    </div>
+  </section>
+
+  <!-- ===== NIGHT CLEAR ===== -->
+  <section id="screen-clear" class="screen overlay">
+    <div class="panel glass clear-panel">
+      <p class="eyebrow" id="clear-eyebrow">Night I Complete</p>
+      <h2 class="panel-title" id="clear-title">First Light</h2>
+      <div class="stars-big" id="clear-stars" aria-label="Stars earned"></div>
+      <p class="clear-line" id="clear-line">The Bloom still shines.</p>
+      <div class="score-table">
+        <div><span>Night score</span><b id="clear-score">0</b></div>
+        <div><span>Clear bonus</span><b id="clear-bonus-base">+1,000</b></div>
+        <div><span>Lights kept</span><b id="clear-bonus-light">+1,500</b></div>
+        <div><span>Best combo</span><b id="clear-combo">×1</b></div>
+        <div class="total"><span>Total</span><b id="clear-total">0</b></div>
+      </div>
+      <p class="newbest hidden" id="clear-best">New best score!</p>
+      <button id="btn-next" class="btn btn-primary">Next Night ›</button>
+      <div class="row2">
+        <button id="btn-clear-retry" class="btn btn-secondary">Replay</button>
+        <button id="btn-clear-map" class="btn btn-ghost">Night Map</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== GAME OVER ===== -->
+  <section id="screen-over" class="screen overlay">
+    <div class="panel glass over-panel">
+      <p class="eyebrow" id="over-eyebrow">Night I · First Light</p>
+      <h2 class="panel-title" id="over-title">The light fades…</h2>
+      <p class="muted" id="over-line">The Gloam took the Bloom. Rise again.</p>
+      <div class="big-score" id="over-score">0</div>
+      <p class="best-line" id="over-best">Best 0</p>
+      <p class="newbest hidden" id="over-newbest">New best score!</p>
+      <button id="btn-over-retry" class="btn btn-primary">Try Again</button>
+      <button id="btn-over-map" class="btn btn-ghost">Night Map</button>
+    </div>
+  </section>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/save.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

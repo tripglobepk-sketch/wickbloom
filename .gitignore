@@ -1,0 +1,7 @@
+node_modules/
+build/
+*.keystore
+*.jks
+*.idsig
+.DS_Store
+__pycache__/
