@@ -1,0 +1,37 @@
+name: Import snapshot
+
+on:
+  workflow_dispatch:
+    inputs:
+      page_url:
+        description: "Page URL of the snapshot tarball"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Resolve direct download link
+        id: link
+        run: |
+          HTML=$(curl -fsSL --retry 3 "${{ inputs.page_url }}")
+          DIRECT=$(printf '%s' "$HTML" | grep -oE 'https://tmpfiles\.org/dl/[A-Za-z0-9./_-]+wickbloom\.tar\.gz' | head -1)
+          test -n "$DIRECT"
+          echo "direct=$DIRECT" >> "$GITHUB_OUTPUT"
+      - name: Download and extract snapshot
+        run: |
+          curl -fsSL --retry 3 -o /tmp/snap.tar.gz "${{ steps.link.outputs.direct }}"
+          tar -xzf /tmp/snap.tar.gz -C .
+      - name: Commit and push
+        run: |
+          git config user.name "Freebuff Studio"
+          git config user.email "studio@freebuff.local"
+          git add -A
+          git commit -m "Wickbloom v1.0.0: full game source, tests, docs, APK and screenshots"
+          git push origin HEAD:main
