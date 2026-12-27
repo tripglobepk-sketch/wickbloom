@@ -34,11 +34,18 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      - name: Check Android SDK packages
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "Android SDK: $SDK"
+          ls "$SDK/platforms" "$SDK/build-tools"
+          if [ ! -d "$SDK/platforms/android-34" ] || [ ! -d "$SDK/build-tools/34.0.0" ]; then
+            SM="$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)"
+            test -n "$SM"
+            yes | "$SM" "platforms;android-34" "build-tools;34.0.0" >/dev/null
+          fi
       - name: Build APK
-        run: bash tools/build-apk.sh
+        run: ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}" bash tools/build-apk.sh
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
